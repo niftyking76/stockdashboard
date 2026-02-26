@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarketPulse | Indian Stock Market Data & Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#1e40af',
+                        dark: '#1e293b',
+                        light: '#f8fafc',
+                        success: '#16a34a',
+                        danger: '#dc2626',
+                        warning: '#d97706',
+                        info: '#0284c7'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            height: 400px;
+            width: 100%;
+        }
+        .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .news-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .blink {
+            animation: blink-animation 1s steps(5, start) infinite;
+        }
+        @keyframes blink-animation {
+            to { opacity: 0.5; }
+        }
+        .sticky-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark text-gray-800 dark:text-gray-200 transition-colors duration-300">
+    <!-- Header Component -->
+    <header class="sticky-nav bg-white dark:bg-gray-800 shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-chart-line text-primary text-2xl"></i>
+                    <span class="text-xl font-bold">Market<span class="text-primary">Pulse</span></span>
+                </div>
+                
+                <!-- Main Navigation -->
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#" class="font-medium hover:text-primary">Home</a>
+                    <div class="dropdown relative">
+                        <button class="font-medium hover:text-primary flex items-center">
+                            Indices <i class="fas fa-chevron-down ml-1 text-xs"></i>
+                        </button>
+                        <div class="dropdown-menu absolute hidden bg-white dark:bg-gray-800 shadow-lg rounded-md mt-2 py-2 w-48 z-50">
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">NIFTY 50</a>
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">BANK NIFTY</a>
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">SENSEX</a>
+                            <a href="#" class="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700">All Indices</a>
+                        </div>
+                    </div>
+                    <a href="#" class="font-medium hover:text-primary">Stocks</a>
+                    <a href="#" class="font-medium hover:text-primary">Market Movers</a>
+                    <a href="#" class="font-medium hover:text-primary">News</a>
+                    <a href="#" class="font-medium hover:text-primary">Analysis</a>
+                </nav>
+                
+                <!-- Right Side Actions -->
+                <div class="flex items-center space-x-4">
+                    <!-- Search -->
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="Search stocks..." class="pl-10 pr-4 py-2 rounded-full border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent w-64">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+                    
+                    <!-- User Actions -->
+                    <div class="flex space-x-2">
+                        <a href="#" class="px-4 py-2 rounded-md bg-primary text-white hover:bg-secondary">Login</a>
+                        <a href="#" class="px-4 py-2 rounded-md border border-primary text-primary hover:bg-primary hover:text-white">Sign Up</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4">
+                <div class="flex flex-col space-y-3">
+                    <a href="#" class="block py-2 hover:text-primary">Home</a>
+                    <a href="#" class="block py-2 hover:text-primary">Indices</a>
+                    <a href="#" class="block py-2 hover:text-primary">Stocks</a>
+                    <a href="#" class="block py-2 hover:text-primary">Market Movers</a>
+                    <a href="#" class="block py-2 hover:text-primary">News</a>
+                    <a href="#" class="block py-2 hover:text-primary">Analysis</a>
+                    <div class="pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <input type="text" placeholder="Search stocks..." class="w-full px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- Disclaimer Banner -->
+        <div class="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 p-4 rounded-md mb-6 flex items-start">
+            <i class="fas fa-exclamation-triangle mt-1 mr-3"></i>
+            <div>
+                <strong>Disclaimer:</strong> This website is for educational and informational purposes only. We do not provide investment advice or trading services.
+            </div>
+        </div>
+        
+        <!-- Hero Section -->
+        <section class="mb-12">
+            <div class="bg-gradient-to-r from-primary to-secondary rounded-xl p-8 text-white">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4">Indian Stock Market Data & Insights</h1>
+                <p class="text-lg mb-6 max-w-2xl">Real-time market data, comprehensive analysis, and expert insights for NSE & BSE listed stocks and indices.</p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#" class="px-6 py-3 bg-white text-primary rounded-md font-medium hover:bg-opacity-90">Explore Indices</a>
+                    <a href="#" class="px-6 py-3 border border-white text-white rounded-md font-medium hover:bg-white hover:text-primary">View Pricing</a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Market Overview -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-chart-pie mr-3 text-primary"></i> Market Overview
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- NIFTY 50 Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border-l-4 border-primary">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg">NIFTY 50</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">NSE</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-sm font-medium">Live <span class="blink">•</span></span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <p class="text-3xl font-bold">22,217.45</p>
+                            <div class="flex items-center mt-1">
+                                <span class="text-green-600 dark:text-green-400 font-medium">+147.65 (0.67%)</span>
+                                <i class="fas fa-arrow-up ml-1 text-green-600 dark:text-green-400"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Day Range</p>
+                            <p class="font-medium">22,100.75 - 22,245.30</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 chart-container">
+                        <!-- Placeholder for chart -->
+                        <div class="bg-gray-100 dark:bg-gray-700 h-full rounded flex items-center justify-center">
+                            <p class="text-gray-400">Interactive chart will be displayed here</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BANK NIFTY Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg">BANK NIFTY</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">NSE</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-sm font-medium">Live <span class="blink">•</span></span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <p class="text-3xl font-bold">47,532.85</p>
+                            <div class="flex items-center mt-1">
+                                <span class="text-green-600 dark:text-green-400 font-medium">+312.45 (0.66%)</span>
+                                <i class="fas fa-arrow-up ml-1 text-green-600 dark:text-green-400"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Day Range</p>
+                            <p class="font-medium">47,210.50 - 47,650.75</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 chart-container">
+                        <!-- Placeholder for chart -->
+                        <div class="bg-gray-100 dark:bg-gray-700 h-full rounded flex items-center justify-center">
+                            <p class="text-gray-400">Interactive chart will be displayed here</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SENSEX Card -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border-l-4 border-purple-500">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg">SENSEX</h3>
+                            <p class="text-gray-500 dark:text-gray-400 text-sm">BSE</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 text-sm font-medium">Live <span class="blink">•</span></span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <div>
+                            <p class="text-3xl font-bold">73,128.77</p>
+                            <div class="flex items-center mt-1">
+                                <span class="text-green-600 dark:text-green-400 font-medium">+482.30 (0.66%)</span>
+                                <i class="fas fa-arrow-up ml-1 text-green-600 dark:text-green-400"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Day Range</p>
+                            <p class="font-medium">72,750.25 - 73,245.60</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 chart-container">
+                        <!-- Placeholder for chart -->
+                        <div class="bg-gray-100 dark:bg-gray-700 h-full rounded flex items-center justify-center">
+                            <p class="text-gray-400">Interactive chart will be displayed here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Market Movers -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-bolt mr-3 text-primary"></i> Market Movers
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Top Gainers -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+                    <div class="bg-green-600 dark:bg-green-800 px-6 py-3 text-white font-medium flex items-center">
+                        <i class="fas fa-arrow-up mr-2"></i> Top Gainers
+                    </div>
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <!-- Gainers List -->
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">RELIANCE</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Oil & Gas</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹2,845.75</p>
+                                    <p class="text-green-600 dark:text-green-400 font-medium">+3.25%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">HDFC BANK</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Banking</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹1,542.30</p>
+                                    <p class="text-green-600 dark:text-green-400 font-medium">+2.87%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">TCS</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">IT</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹3,987.45</p>
+                                    <p class="text-green-600 dark:text-green-400 font-medium">+2.45%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">INFOSYS</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">IT</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹1,587.20</p>
+                                    <p class="text-green-600 dark:text-green-400 font-medium">+2.12%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">BHARTI AIRTEL</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Telecom</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹1,245.75</p>
+                                    <p class="text-green-600 dark:text-green-400 font-medium">+1.98%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 text-center border-t border-gray-200 dark:border-gray-700">
+                        <a href="#" class="text-primary font-medium hover:underline">View All Gainers →</a>
+                    </div>
+                </div>
+                
+                <!-- Top Losers -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+                    <div class="bg-red-600 dark:bg-red-800 px-6 py-3 text-white font-medium flex items-center">
+                        <i class="fas fa-arrow-down mr-2"></i> Top Losers
+                    </div>
+                    <div class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <!-- Losers List -->
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">ITC</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">FMCG</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹425.30</p>
+                                    <p class="text-red-600 dark:text-red-400 font-medium">-2.75%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">ONGC</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Oil & Gas</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹245.60</p>
+                                    <p class="text-red-600 dark:text-red-400 font-medium">-2.35%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">NTPC</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Power</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹325.45</p>
+                                    <p class="text-red-600 dark:text-red-400 font-medium">-1.98%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">COAL INDIA</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Mining</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹425.80</p>
+                                    <p class="text-red-600 dark:text-red-400 font-medium">-1.75%</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium">TATA STEEL</p>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Metals</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold">₹145.25</p>
+                                    <p class="text-red-600 dark:text-red-400 font-medium">-1.65%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 text-center border-t border-gray-200 dark:border-gray-700">
+                        <a href="#" class="text-primary font-medium hover:underline">View All Losers →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Market News -->
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-newspaper mr-3 text-primary"></i> Latest Market News
+                </h2>
+                <a href="#" class="text-primary font-medium hover:underline">View All News →</a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- News Card 1 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden news-card transition-all duration-300">
+                    <div class="h-48 bg-gray-200 dark:bg-gray-700 relative">
+                        <img src="https://via.placeholder.com/400x200?text=Market+News" alt="Market News" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                            <span class="bg-primary text-white text-xs px-2 py-1 rounded">NIFTY 50</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2">NIFTY 50 Hits Record High Amid Global Rally</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">The NIFTY 50 index surged to a new all-time high today, crossing the 22,200 mark for the first time ever, tracking gains in global markets.</p>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500 dark:text-gray-400">2 hours ago</span>
+                            <a href="#" class="text-primary font-medium hover:underline">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- News Card 2 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden news-card transition-all duration-300">
+                    <div class="h-48 bg-gray-200 dark:bg-gray-700 relative">
+                        <img src="https://via.placeholder.com/400x200?text=RBI+Policy" alt="RBI Policy" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                            <span class="bg-blue-500 text-white text-xs px-2 py-1 rounded">BANKING</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2">RBI Keeps Repo Rate Unchanged at 6.5%</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">The Reserve Bank of India maintained status quo on policy rates for the sixth consecutive time, in line with market expectations.</p>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500 dark:text-gray-400">5 hours ago</span>
+                            <a href="#" class="text-primary font-medium hover:underline">Read More</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- News Card 3 -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden news-card transition-all duration-300">
+                    <div class="h-48 bg-gray-200 dark:bg-gray-700 relative">
+                        <img src="https://via.placeholder.com/400x200?text=IT+Stocks" alt="IT Stocks" class="w-full h-full object-cover">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
+                            <span class="bg-purple-500 text-white text-xs px-2 py-1 rounded">TECHNOLOGY</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg mb-2">IT Stocks Rally on Strong US Economic Data</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">Indian IT stocks gained up to 3% after positive US economic data boosted hopes of strong demand for IT services in the key market.</p>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-500 dark:text-gray-400">8
+</html>
